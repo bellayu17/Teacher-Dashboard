@@ -44,10 +44,10 @@ body{
   overflow-x: hidden; /* prevent horizontal scroll */
 }
 
-/* SIDE PATTERN */
+/* SIDE PATTERN - use URL-encoded filename to match repo */
 .side-pattern{
   position:fixed; right:0; top:0; bottom:0; width:360px; z-index:0; pointer-events:none;
-  background-image: url("Group 21.png");
+  background-image: url("Group%2021.png");
   background-repeat:no-repeat; background-position:center center; background-size:cover; opacity:0.95; mix-blend-mode:normal;
 }
 @media (max-width:980px){ .side-pattern{ display:none; } }
@@ -159,7 +159,7 @@ body{
   align-items:center;
   justify-content:center;
   pointer-events:none;
-  transform: translateY(12px);
+  transform: translateY(12px); /* moved the arrows a bit down */
 }
 .connector-img{ width:56px; height:auto; display:block; }
 
@@ -273,7 +273,8 @@ body{
   <div class="wrapper">
     <header class="header-row" role="banner">
       <div class="brand">
-        <img src="file:///Users/bellayu/Desktop/IXL%20Dashboard/IXL%20Logo.png" alt="IXL Logo" class="brand-logo-img" />
+        <!-- use URL-encoded file name present in repo -->
+        <img src="IXL%20Logo.png" alt="IXL Logo" class="brand-logo-img" />
         <div>
           <div class="brand-title">Teacher Dashboard</div>
         </div>
@@ -302,22 +303,22 @@ body{
           <!-- Preview -->
           <div class="step-item image-block" data-step="0" aria-label="Preview step" role="listitem">
             <div class="shape img" aria-hidden="true" title="Preview">
-              <img src="file:///Users/bellayu/Desktop/IXL%20Dashboard/step1.png" alt="Preview" aria-hidden="true" />
+              <img src="step1.png" alt="Preview" aria-hidden="true" />
             </div>
             <div class="shape-sub">Preview</div>
             <button class="fab" data-step="0" aria-label="Add content to Preview">+</button>
             <div class="attached" aria-live="polite"></div>
           </div>
 
-          <!-- connector using arrow image -->
+          <!-- connector using arrow image (moved slightly down with transform) -->
           <div class="connector-wrap" aria-hidden="true">
-            <img class="connector-img" src="file:///Users/bellayu/Desktop/IXL%20Dashboard/arrow.png" alt="" />
+            <img class="connector-img" src="arrow.png" alt="" />
           </div>
 
           <!-- Reading -->
           <div class="step-item image-block" data-step="1" aria-label="Reading step" role="listitem">
             <div class="shape img" aria-hidden="true" title="Reading">
-              <img src="file:///Users/bellayu/Desktop/IXL%20Dashboard/step2.png" alt="Reading" aria-hidden="true" />
+              <img src="step2.png" alt="Reading" aria-hidden="true" />
             </div>
             <div class="shape-sub">Reading</div>
             <button class="fab" data-step="1" aria-label="Add content to Reading">+</button>
@@ -325,13 +326,13 @@ body{
           </div>
 
           <div class="connector-wrap" aria-hidden="true">
-            <img class="connector-img" src="file:///Users/bellayu/Desktop/IXL%20Dashboard/arrow.png" alt="" />
+            <img class="connector-img" src="arrow.png" alt="" />
           </div>
 
           <!-- Skills -->
           <div class="step-item image-block" data-step="2" aria-label="Skill practice step" role="listitem">
             <div class="shape img" aria-hidden="true" title="Practice">
-              <img src="file:///Users/bellayu/Desktop/IXL%20Dashboard/step3.png" alt="Skill Practice" aria-hidden="true" />
+              <img src="step3.png" alt="Skill Practice" aria-hidden="true" />
             </div>
             <div class="shape-sub">Skills</div>
             <button class="fab" data-step="2" aria-label="Add content to Skill Practice">+</button>
@@ -339,7 +340,7 @@ body{
           </div>
 
           <div class="connector-wrap" aria-hidden="true">
-            <img class="connector-img" src="file:///Users/bellayu/Desktop/IXL%20Dashboard/arrow.png" alt="" />
+            <img class="connector-img" src="arrow.png" alt="" />
           </div>
 
           <!-- Custom -->
@@ -426,6 +427,7 @@ body{
           <div class="selected-list" id="selectedList" aria-live="polite"></div>
 
           <div class="modal-actions">
+            <!-- Cancel text preserved -->
             <button class="btn btn-secondary modal-cancel" aria-label="Cancel">Cancel</button>
             <button class="btn btn-primary modal-add" aria-label="Add to step">Add to step</button>
           </div>
@@ -435,6 +437,7 @@ body{
   </div>
 
 <script>
+/* (Your unchanged JS with same behavior) */
 const CONTENT = {
   videos: [
     "Video for understanding integers",
@@ -462,10 +465,8 @@ let activeTab = "videos";
 let selected = new Set();
 let openForStep = null;
 
-/* analytics state */
 const stats = { videoMinutes: 0, readingMinutes: 0, practiceAssigned: 0, practiceCorrect: 0 };
 
-/* DOM refs */
 const modalBackdrop = document.getElementById("modal");
 const modalDialog = document.getElementById("modalDialog");
 const itemList = document.getElementById("itemList");
@@ -568,7 +569,7 @@ function updateAnalyticsUI() {
   }
 }
 
-/* addToStep with duplicate prevention & analytics updates */
+/* addToStep */
 function addToStep() {
   const backdrop = document.getElementById("modal");
   const dialog = document.getElementById("modalDialog");
@@ -601,7 +602,6 @@ function addToStep() {
   const attached = stepEl.querySelector(".attached");
   const noSelect = document.getElementById("noSelect");
 
-  // No selection needed
   if (noSelect && noSelect.checked) {
     const exists = Array.from(attached.children).some(c => c.classList && c.classList.contains('no-select'));
     if (!exists) {
@@ -622,10 +622,8 @@ function addToStep() {
     return;
   }
 
-  // Prevent duplicates: check existing pill texts
   const existingTexts = Array.from(attached.children).map(c => c.textContent && c.textContent.trim());
 
-  // Append new pills and update analytics
   let newAdded = 0;
   selected.forEach(s => {
     if (existingTexts.includes(s)) return;
@@ -633,7 +631,6 @@ function addToStep() {
     attached.appendChild(pill);
     newAdded++;
 
-    // analytics: infer by activeTab at the moment of assignment
     if (activeTab === "videos") stats.videoMinutes += 5;
     else if (activeTab === "readings") stats.readingMinutes += 8;
     else if (activeTab === "skills") {
@@ -643,7 +640,6 @@ function addToStep() {
 
   if (newAdded > 0) stepEl.classList.add("filled");
 
-  // re-render selected UI and reset selection
   renderList();
   renderSelected();
   updateAnalyticsUI();
@@ -651,7 +647,6 @@ function addToStep() {
   setTimeout(()=> { hideModal(); }, 0);
 }
 
-/* open modal for step */
 function openModalForStep(stepIndex) {
   openForStep = String(stepIndex);
   if (modalBackdrop) modalBackdrop.dataset.openForStep = openForStep;
@@ -683,7 +678,6 @@ function openModalForStep(stepIndex) {
   showModal();
 }
 
-/* event delegation */
 function handleDocumentClick(e) {
   const fab = e.target.closest && e.target.closest(".fab");
   if (fab && fab.getAttribute) { const step = fab.getAttribute("data-step"); if (step !== null) { e.preventDefault(); openModalForStep(step); return; } }
@@ -701,8 +695,8 @@ function handleDocumentClick(e) {
   const clickedTab = e.target.closest && e.target.closest(".tab");
   if (clickedTab && getComputedStyle(clickedTab).display !== "none") {
     e.preventDefault();
-    document.querySelectorAll(".tab").forEach(t => { t.classList.remove('active'); t.setAttribute("aria-selected","false"); });
-    clickedTab.classList.add('active'); clickedTab.setAttribute("aria-selected","true");
+    document.querySelectorAll('.tab').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected','false'); });
+    clickedTab.classList.add('active'); clickedTab.setAttribute('aria-selected','true');
     activeTab = clickedTab.getAttribute("data-tab");
     selected.clear();
     const noSelect2 = document.getElementById("noSelect");
@@ -712,12 +706,10 @@ function handleDocumentClick(e) {
 }
 function handleKeydown(e) { if (e.key === "Escape" && modalBackdrop && !modalBackdrop.classList.contains("hidden")) hideModal(); }
 
-/* attach listeners */
 document.addEventListener("click", handleDocumentClick, { passive:false });
 document.addEventListener("keydown", handleKeydown, { passive:true });
 if (modalSearch) modalSearch.addEventListener("input", () => renderList());
 
-/* fallback Add button attachment */
 function attachAddButtonFallback() {
   const addBtn = document.querySelector(".modal-add");
   if (addBtn) {
@@ -737,14 +729,12 @@ attachAddButtonFallback();
 const mo = new MutationObserver(()=> { if (attachAddButtonFallback()) mo.disconnect(); });
 if (document.body) mo.observe(document.body, { childList:true, subtree:true });
 
-/* no-select handler */
 const noSelectCheckbox = document.getElementById("noSelect");
 if (noSelectCheckbox) noSelectCheckbox.addEventListener("change", (e) => {
   if (e.target.checked) { selected.clear(); renderList(); renderSelected(); if (itemList) itemList.style.opacity = 0.6; }
   else { renderList(); renderSelected(); if (itemList) itemList.style.opacity = 1; }
 });
 
-/* wire FABs */
 (function initFabs() {
   const fabs = document.querySelectorAll('.fab');
   if(!fabs || fabs.length === 0) { console.warn("initFabs: no .fab buttons found."); return; }
@@ -760,7 +750,6 @@ if (noSelectCheckbox) noSelectCheckbox.addEventListener("change", (e) => {
   });
 })();
 
-/* Ensure modal/selection UI is hidden and nothing is focused when the page loads/reloads. */
 document.addEventListener('DOMContentLoaded', () => {
   try { hideModal(); } catch (e) { /* ignore */ }
   const active = document.activeElement;
@@ -769,7 +758,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-/* Initial render */
 renderList();
 renderSelected();
 updateAnalyticsUI();
